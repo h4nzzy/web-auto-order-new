@@ -1,0 +1,21 @@
+{
+  "name": "web-hanzzy",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Web hanzzy - MVP website pembelian otomatis (QRIS) + UI Tailwind + Vercel Functions",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "axios": "^1.7.7",
+    "qrcode": "^1.5.4",
+    "mongodb": "^6.5.0",
+    "nodemailer": "^6.9.14",
+    "dotenv": "^16.4.5"
+  },
+  "scripts": {
+    "dev": "vercel dev",
+    "start": "vercel dev"
+  }
+}

@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="id" class="dark scroll-smooth">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Web Hanzzy – Hosting &amp; VPS Premium</title>
+  <meta name="description" content="Hosting panel Pterodactyl &amp; VPS Singapore. Bayar QRIS, aktif instan." />
+  <link rel="icon" href="./img/favicon.jpg" />
+  <link rel="stylesheet" href="./tailwind.css" />
+
+  <!-- Premium fonts: DM Sans + Syne -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: {
+        fontFamily: {
+          display: ['Syne', 'Outfit', 'ui-sans-serif'],
+          body: ['DM Sans', 'Plus Jakarta Sans', 'ui-sans-serif'],
+        }
+      }}
+    }
+  </script>
+</head>
+
+<body class="min-h-screen font-body selection:bg-blue-500/20">
+
+  <!-- Ambient orbs -->
+  <div id="ambientOrb1" aria-hidden="true"></div>
+  <div id="ambientOrb2" aria-hidden="true"></div>
+
+  <!-- Toast root -->
+  <div id="toastRoot"
+    class="fixed top-4 right-4 z-[200] flex flex-col gap-2 w-[min(320px,calc(100%-2rem))] pointer-events-none">
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- GATE: Form username + email (fullscreen before entering)  -->
+  <!-- ========================================================= -->
+  <div id="gateOverlay" class="fixed inset-0 z-[150] flex items-center justify-center px-4">
+    <div class="absolute inset-0 gate-bg"></div>
+    <div class="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+      <div style="position:absolute;top:-10%;left:50%;transform:translateX(-50%);width:70vw;max-width:420px;height:70vw;max-height:420px;background:radial-gradient(circle,rgba(37,99,235,0.07) 0%,transparent 70%);"></div>
+    </div>
+
+    <div class="relative w-full max-w-sm">
+      <div class="gate-card rounded-3xl p-7 shadow-2xl">
+
+        <div class="flex justify-center mb-5">
+          <div class="h-16 w-16 rounded-2xl flex items-center justify-center gate-icon-wrap">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.6" class="gate-icon">
+              <circle cx="12" cy="8" r="4"/>
+              <path stroke-linecap="round" d="M4 20c1.5-5 14.5-5 16 0"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="text-center mb-6">
+          <h2 class="font-display font-bold text-xl gate-title">Selamat Datang</h2>
+          <p class="text-sm mt-1.5 gate-subtitle">Isi data kamu untuk mulai berbelanja</p>
+        </div>
+
+        <div class="mb-3">
+          <label class="gate-label block text-xs font-semibold uppercase tracking-widest mb-1.5">Username</label>
+          <div class="relative">
+            <div class="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none gate-input-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="8" r="4"/><path stroke-linecap="round" d="M4 20c1.5-5 14.5-5 16 0"/>
+              </svg>
+            </div>
+            <input id="gateUsername" type="text" placeholder="contoh: Hanzzy" autocomplete="username"
+              class="gate-input w-full pl-9 pr-4 py-3 rounded-2xl text-sm outline-none" />
+          </div>
+        </div>
+
+        <div class="mb-5">
+          <label class="gate-label block text-xs font-semibold uppercase tracking-widest mb-1.5">Email</label>
+          <div class="relative">
+            <div class="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none gate-input-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                <path stroke-linecap="round" d="M2 7l10 7 10-7"/>
+              </svg>
+            </div>
+            <input id="gateEmail" type="email" placeholder="contoh: kamu@gmail.com" autocomplete="email"
+              class="gate-input w-full pl-9 pr-4 py-3 rounded-2xl text-sm outline-none" />
+          </div>
+        </div>
+
+        <div id="gateError" class="hidden mb-4 px-4 py-3 rounded-xl gate-error text-sm text-center"></div>
+
+        <button id="gateSubmit" type="button"
+          class="w-full rounded-2xl py-3.5 text-sm font-bold gate-btn transition-all flex items-center justify-center gap-2">
+          Masuk ke Toko
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </button>
+
+        <p class="gate-hint text-center text-xs mt-4 leading-relaxed">
+          Data hanya disimpan di browser selama sesi pembelian.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- NAVBAR                                                     -->
+  <!-- ========================================================= -->
+  <header id="mainNav" class="fixed top-0 left-0 right-0 z-50">
+    <div class="mx-auto max-w-6xl px-4">
+      <div class="mt-3 glass rounded-2xl" style="box-shadow:0 4px 24px rgba(37,99,235,0.06),0 1px 0 rgba(37,99,235,0.08);">
+        <div class="flex items-center justify-between px-4 py-2.5">
+
+          <div class="flex items-center gap-3">
+            <div class="h-8 w-8 rounded-xl nav-icon-bg flex items-center justify-center">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" class="nav-icon">
+                <path d="M12 2l8.5 4.9v10.2L12 22l-8.5-4.9V6.9L12 2z" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M7.5 8.5h9v7h-9v-7z" stroke="currentColor" stroke-width="1.6"/>
+              </svg>
+            </div>
+            <div>
+              <div class="font-display font-bold text-sm leading-none nav-title">Web Hanzzy</div>
+              <div class="text-[10px] nav-sub leading-none mt-0.5">Panel &middot; VPS &middot; QRIS</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="btnGantiUser" type="button"
+              id="navUserInfo"
+              class="nav-user-pill hidden items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="flex-shrink-0 opacity-70">
+                <circle cx="12" cy="8" r="4"/><path stroke-linecap="round" d="M4 20c1.5-5 14.5-5 16 0"/>
+              </svg>
+              <span id="navUsername" class="max-w-[90px] truncate"></span>
+              <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="opacity-50 flex-shrink-0">
+                <path stroke-linecap="round" d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path stroke-linecap="round" d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5Z"/>
+              </svg>
+            </button>
+            <button id="themeToggle" class="nav-theme-btn h-8 w-8 flex items-center justify-center rounded-xl transition-all flex-shrink-0">
+              <span id="themeIcon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                  <path d="M21 13.2A8.4 8.4 0 0 1 10.8 3a7.3 7.3 0 1 0 10.2 10.2Z"
+                    stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- SITE CONTENT                                              -->
+  <!-- ========================================================= -->
+  <div id="siteContent" class="hidden">
+
+    <!-- ── Intro Hero ────────────────────────────────────────── -->
+    <section id="intro" class="relative min-h-screen flex items-center justify-center pt-24 pb-8 overflow-hidden">
+      <div class="absolute inset-0 bg-grid opacity-20"></div>
+      <div class="absolute inset-0 intro-gradient pointer-events-none"></div>
+
+      <!-- Decorative rings -->
+      <div class="absolute inset-0 flex items-center justify-center pointer-events-none" aria-hidden="true">
+        <div style="width:500px;height:500px;border-radius:50%;border:1px solid rgba(37,99,235,0.07);position:absolute;animation:slowSpin 40s linear infinite;"></div>
+        <div style="width:700px;height:700px;border-radius:50%;border:1px solid rgba(37,99,235,0.04);position:absolute;animation:slowSpin 60s linear infinite reverse;"></div>
+      </div>
+
+      <div class="relative mx-auto max-w-2xl w-full px-4">
+        <div class="glass rounded-3xl p-6 sm:p-8 shadow-2xl" style="box-shadow:0 32px 80px rgba(37,99,235,0.1),0 8px 24px rgba(0,0,0,0.04);position:relative;overflow:hidden;">
+          <!-- Top shimmer line -->
+          <div style="position:absolute;top:0;left:15%;right:15%;height:1px;background:linear-gradient(to right,transparent,rgba(37,99,235,0.35),transparent);pointer-events:none;"></div>
+
+          <div class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs badge-online mb-4" data-reveal>
+            <span class="h-2 w-2 rounded-full bg-emerald-400 flex-shrink-0 animate-pulse"></span>
+            Online &middot; QRIS Ready
+          </div>
+
+          <h1 class="font-display font-bold tracking-tight text-3xl sm:text-4xl leading-tight heading-main" data-reveal>
+            Welcome to
+            <span style="background:linear-gradient(135deg,#2563eb 0%,#60a5fa 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Web Hanzzy</span>
+          </h1>
+          <p class="mt-3 text-sm body-text leading-relaxed max-w-lg" data-reveal>
+            Hosting panel Pterodactyl &amp; VPS Singapore. Pilih paket, bayar via QRIS, langsung aktif otomatis.
+          </p>
+
+          <div class="mt-5 flex flex-wrap gap-3" data-reveal>
+            <button id="btnEditProfile" type="button"
+              class="btn-primary inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-semibold transition-all">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="8" r="4"/><path stroke-linecap="round" d="M4 20c1.5-5 14.5-5 16 0"/>
+              </svg>
+              <span id="introBtnLabel">Atur Akun</span>
+            </button>
+            <a href="#produk" class="btn-secondary inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-semibold">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="opacity-70">
+                <path stroke-linecap="round" d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/>
+              </svg>
+              Lihat Produk
+            </a>
+          </div>
+
+          <!-- Feature pills -->
+          <div class="mt-6 grid grid-cols-3 gap-3" data-stagger>
+            <div class="feature-card rounded-2xl px-3 py-3.5 text-center">
+              <div class="mb-2 mx-auto w-8 h-8 rounded-xl flex items-center justify-center" style="background:rgba(37,99,235,0.1);">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:#2563eb;">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+              </div>
+              <div class="feature-label text-[9px] font-bold uppercase tracking-widest mb-0.5">Fast</div>
+              <div class="feature-value text-xs font-semibold leading-tight">Checkout QRIS</div>
+            </div>
+            <div class="feature-card rounded-2xl px-3 py-3.5 text-center">
+              <div class="mb-2 mx-auto w-8 h-8 rounded-xl flex items-center justify-center" style="background:rgba(37,99,235,0.1);">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:#2563eb;">
+                  <rect x="3" y="3" width="18" height="18" rx="2"/><path stroke-linecap="round" d="M3 9h18M9 21V9"/>
+                </svg>
+              </div>
+              <div class="feature-label text-[9px] font-bold uppercase tracking-widest mb-0.5">Clean</div>
+              <div class="feature-value text-xs font-semibold leading-tight">UI Modern</div>
+            </div>
+            <div class="feature-card rounded-2xl px-3 py-3.5 text-center">
+              <div class="mb-2 mx-auto w-8 h-8 rounded-xl flex items-center justify-center" style="background:rgba(37,99,235,0.1);">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:#2563eb;">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6l8-4Z"/>
+                </svg>
+              </div>
+              <div class="feature-label text-[9px] font-bold uppercase tracking-widest mb-0.5">Secure</div>
+              <div class="feature-value text-xs font-semibold leading-tight">API Aman</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Hero Banner ───────────────────────────────────────── -->
+    <section id="hero" class="relative" data-reveal>
+      <div class="w-full aspect-video overflow-hidden">
+        <img src="./img/thumbnail.jpg" alt="Web Hanzzy" class="w-full h-full object-cover" />
+      </div>
+      <div class="absolute inset-0 hero-overlay"></div>
+      <div class="absolute bottom-0 left-0 right-0 h-32 pointer-events-none"
+        style="background:linear-gradient(to top,var(--bg-base),transparent);"></div>
+      <div class="absolute inset-0 flex items-center">
+        <div class="mx-auto max-w-6xl px-4 w-full">
+          <div class="max-w-xl">
+            <div class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs hero-badge mb-3">
+              <span class="h-1.5 w-1.5 rounded-full bg-blue-400 flex-shrink-0"></span>
+              Hosting &amp; VPS
+            </div>
+            <h2 class="font-display font-bold tracking-tight text-2xl sm:text-4xl text-white leading-tight">
+              Hosting Modern untuk<br>Digital Anda
+            </h2>
+            <p class="mt-2 text-sm text-zinc-300 leading-relaxed">
+              Panel Pterodactyl &middot; VPS DigitalOcean &middot; Bayar QRIS
+            </p>
+            <div class="mt-5 flex flex-wrap gap-3">
+              <a href="#produk" class="btn-primary inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-semibold">
+                Pilih Paket
+              </a>
+              <a href="#payment" class="inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-semibold transition-all hover:bg-white/12"
+                style="border:1px solid rgba(255,255,255,0.2);color:#fff;background:rgba(255,255,255,0.08);">
+                Pembayaran
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Products ──────────────────────────────────────────── -->
+    <main id="produk" class="relative">
+      <div class="mx-auto max-w-6xl px-4 pt-6 pb-24">
+
+        <!-- Category bar -->
+        <div class="sticky top-[72px] z-40 -mx-4 px-4 pb-3 cat-sticky-wrap">
+          <div class="glass rounded-2xl p-1.5 shadow-sm">
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+              <a data-cat="panel" href="#panel"
+                class="catBtn shrink-0 inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium whitespace-nowrap border border-transparent cat-btn-default">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="opacity-60 flex-shrink-0"><path d="M4 7h16M4 12h16M4 17h16"/><path d="M7 4v16"/></svg>
+                Panel
+              </a>
+              <a data-cat="vps" href="#vps"
+                class="catBtn shrink-0 inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium whitespace-nowrap border border-transparent cat-btn-default">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="opacity-60 flex-shrink-0"><rect x="4" y="7" width="16" height="10" rx="1"/><path stroke-linecap="round" d="M7 10h4M7 14h10"/></svg>
+                VPS
+              </a>
+              <a data-cat="admin" href="#admin"
+                class="catBtn shrink-0 inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium whitespace-nowrap border border-transparent cat-btn-default">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="opacity-60 flex-shrink-0"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6l8-4Z"/></svg>
+                Admin
+              </a>
+              <a data-cat="reseller" href="#reseller"
+                class="catBtn shrink-0 inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium whitespace-nowrap border border-transparent cat-btn-default">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="opacity-60 flex-shrink-0"><path d="M16 11a4 4 0 1 0-8 0"/><path stroke-linecap="round" d="M4 20c1.5-4 14.5-4 16 0"/></svg>
+                Reseller
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div id="productsRoot" class="space-y-8 mt-2"></div>
+
+        <!-- Payment info -->
+        <section id="payment" class="pt-8" data-reveal>
+          <div class="glass rounded-3xl p-5 sm:p-6 payment-section-border" style="box-shadow:0 8px 32px rgba(37,99,235,0.08);">
+            <div class="flex items-center gap-4">
+              <div class="h-12 w-12 rounded-2xl payment-icon-bg flex items-center justify-center flex-shrink-0">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="payment-icon">
+                  <rect x="2" y="5" width="20" height="14" rx="2"/>
+                  <path stroke-linecap="round" d="M2 10h20"/>
+                </svg>
+              </div>
+              <div>
+                <div class="font-display font-semibold text-base heading-main">Pembayaran QRIS</div>
+                <p class="mt-0.5 text-sm body-text">
+                  Pilih paket di atas, klik <span class="font-semibold" style="color:var(--payment-icon);">Beli</span> &mdash; QRIS muncul otomatis.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer-border footer-bg">
+      <div class="mx-auto max-w-6xl px-4 py-8">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm body-text">
+          <div>
+            <div class="font-display font-semibold text-base heading-main flex items-center gap-2 mb-1">
+              <div class="h-5 w-5 rounded-lg nav-icon-bg flex items-center justify-center">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" class="nav-icon">
+                  <path d="M12 2l8.5 4.9v10.2L12 22l-8.5-4.9V6.9L12 2z" stroke="currentColor" stroke-width="1.8"/>
+                </svg>
+              </div>
+              Web Hanzzy
+            </div>
+            <div class="text-xs">&copy; <span id="year"></span> Hanzzy Cloud. All Rights Reserved.</div>
+          </div>
+          <div class="inline-flex items-center gap-2 text-xs px-3 py-2 rounded-xl" style="background:var(--feature-bg);border:1px solid var(--feature-bd);">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="flex-shrink-0 payment-icon">
+              <rect x="3" y="11" width="18" height="11" rx="2"/><path stroke-linecap="round" d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            API keys disimpan di server, bukan di browser.
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </div><!-- /siteContent -->
+
+  <!-- ========================================================= -->
+  <!-- PAYMENT MODAL                                             -->
+  <!-- ========================================================= -->
+  <div id="payModal" class="fixed inset-0 z-[80] flex items-end justify-center">
+    <div id="payModalBackdrop" class="absolute inset-0 bg-black/50 backdrop-blur-md"></div>
+
+    <div id="payModalCard"
+      class="relative w-full sm:max-w-md sm:mb-6 modal-card rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden"
+      style="max-height:75vh;overflow-y:auto;-webkit-overflow-scrolling:touch;box-shadow:0 -8px 48px rgba(37,99,235,0.15),0 0 0 1px rgba(37,99,235,0.08);">
+
+      <!-- Drag handle -->
+      <div class="flex justify-center pt-2.5 pb-0 sm:hidden pointer-events-none">
+        <div class="h-1 w-9 rounded-full drag-handle"></div>
+      </div>
+
+      <!-- Header -->
+      <div class="sticky top-0 z-10 px-5 pt-3.5 pb-3 modal-header-bg border-b modal-border">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="font-display font-bold text-sm leading-tight heading-main">Pembayaran QRIS</div>
+            <div id="modalSubtitle" class="text-[11px] modal-subtitle mt-0.5 font-mono truncate">Mempersiapkan...</div>
+          </div>
+          <button id="modalClose" type="button"
+            class="h-8 w-8 rounded-full modal-close-btn flex items-center justify-center flex-shrink-0 transition-all">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" d="M18 6 6 18M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+        <div id="timerBar" class="hidden" aria-hidden="true">
+          <div id="timerText" class="hidden">30:00</div>
+          <div id="timerFill" class="hidden" style="width:100%"></div>
+        </div>
+      </div>
+
+      <!-- Summary -->
+      <div id="modalSummary"
+        class="px-5 py-2.5 text-xs flex items-center justify-between gap-2 modal-summary-bg border-b modal-border">
+        <span class="modal-subtitle truncate">Memuat ringkasan...</span>
+      </div>
+
+      <!-- Body -->
+      <div class="px-4 py-4 space-y-3">
+
+        <!-- Loading skeleton -->
+        <div id="qrSkeleton" class="py-6 flex flex-col items-center gap-4">
+          <div class="relative">
+            <div class="h-16 w-16 rounded-2xl skeleton-icon flex items-center justify-center">
+              <svg class="animate-spin h-7 w-7" viewBox="0 0 24 24" fill="none" style="color:rgba(37,99,235,0.6);">
+                <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"
+                  stroke-dasharray="40" stroke-dashoffset="30" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+          <div class="text-center">
+            <div class="text-sm font-semibold heading-main">Membuat kode QRIS...</div>
+            <div class="text-xs modal-subtitle mt-1">Mohon tunggu sebentar</div>
+          </div>
+          <div class="w-full space-y-2 px-2">
+            <div class="shimmer h-2.5 w-3/4 mx-auto rounded-full"></div>
+            <div class="shimmer h-2 w-1/2 mx-auto rounded-full"></div>
+          </div>
+        </div>
+
+        <!-- QR loaded -->
+        <div id="qrLoaded" class="hidden space-y-3">
+
+          <div class="flex justify-center">
+            <div class="qr-pulse-wrap">
+              <div class="rounded-2xl qr-frame p-2.5 shadow-md">
+                <img id="qrImage" alt="QRIS" class="h-[180px] w-[180px] object-contain block" />
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-xl payment-string-bg border modal-border px-3 py-2.5">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[9px] font-bold uppercase tracking-widest modal-subtitle">Payment String</span>
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" class="modal-subtitle opacity-60">
+                <rect x="9" y="9" width="13" height="13" rx="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+            </div>
+            <div id="paymentString" class="text-[10px] font-mono break-all leading-relaxed modal-subtitle max-h-[44px] overflow-hidden select-all"></div>
+          </div>
+
+          <!-- Hidden functional elements -->
+          <div id="payStatus" class="hidden" aria-hidden="true">
+            <span id="payDot" class="hidden"></span>
+            <span id="payStatusText" class="hidden">Menunggu pembayaran...</span>
+          </div>
+
+          <div id="statusDetails" class="empty:hidden"></div>
+
+          <!-- Success state -->
+          <div id="successState" class="hidden">
+            <div class="success-pop rounded-2xl success-bg border success-border p-5 flex items-center gap-4">
+              <div class="h-12 w-12 rounded-xl success-icon-bg border success-border flex items-center justify-center flex-shrink-0">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" class="text-emerald-500">
+                  <path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div>
+                <div class="font-display font-bold text-base text-emerald-600 dark:text-emerald-400">Pembayaran Sukses!</div>
+                <div id="successOrderId" class="text-[10px] modal-subtitle mt-0.5 font-mono"></div>
+                <div id="successEmailNote" class="text-xs mt-1 font-medium" style="color:#2563eb;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-5 gap-2">
+            <button id="copyPayment" type="button"
+              class="col-span-2 rounded-xl py-3 text-xs font-semibold modal-btn-secondary flex items-center justify-center gap-1.5 transition-all">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="9" y="9" width="13" height="13" rx="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              Copy
+            </button>
+            <button id="refreshStatus" type="button"
+              class="col-span-3 rounded-xl py-3 text-xs font-bold text-white flex items-center justify-center gap-1.5 transition-all hover:brightness-110"
+              style="background:#2563eb;box-shadow:0 4px 14px rgba(37,99,235,0.3);">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" d="M1 4v6h6"/>
+                <path stroke-linecap="round" d="M3.51 15a9 9 0 1 0 .49-5.51"/>
+              </svg>
+              Refresh
+            </button>
+          </div>
+
+          <button id="cancelPayment" type="button"
+            class="w-full rounded-xl py-2.5 text-xs font-medium modal-btn-cancel transition-all">
+            Batalkan Transaksi
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./script.js"></script>
+
+  <!-- Inline scroll reveal engine (no library dependency) -->
+  <script>
+    (function () {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) {
+            e.target.classList.add('revealed');
+            io.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.1, rootMargin: '0px 0px -32px 0px' });
+
+      function attach() {
+        document.querySelectorAll('[data-reveal],[data-stagger]').forEach(function (el) {
+          io.observe(el);
+        });
+      }
+
+      var site = document.getElementById('siteContent');
+      if (site) {
+        new MutationObserver(function (m) {
+          m.forEach(function (mut) {
+            if (!mut.target.classList.contains('hidden')) {
+              setTimeout(attach, 60);
+            }
+          });
+        }).observe(site, { attributes: true, attributeFilter: ['class'] });
+      }
+
+      if (site && !site.classList.contains('hidden')) {
+        attach();
+      }
+    })();
+  </script>
+
+  <style>
+    @keyframes slowSpin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+  </style>
+</body>
+</html>

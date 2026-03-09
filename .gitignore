@@ -1,0 +1,23 @@
+# ============================================================
+# WAJIB: Jangan upload file-file ini ke GitHub
+# ============================================================
+
+# Environment variables — berisi data sensitif!
+.env
+.env.local
+.env.production
+
+# Vercel
+.vercel
+
+# Node modules
+node_modules/
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
